@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>TOYBOX | Adventure Built for Play!</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800;900&family=Lexend:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    html { scroll-behavior: smooth; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .hard-shadow { box-shadow: 4px 4px 0px 0px #E5E5E5; }
+    .hard-shadow-primary { box-shadow: 4px 4px 0px 0px #930100; }
+    .hard-shadow-secondary { box-shadow: 4px 4px 0px 0px #6e5c00; }
+    .active-sink:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px transparent; }
+    
+    /* Estilo para el overlay del video */
+    #video-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; }
+    #video-container { width: 85%; max-width: 1000px; aspect-ratio: 16/9; background: #000; border-radius: 2rem; overflow: hidden; position: relative; border: 6px solid #eb0000; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    #close-video { position: absolute; top: 1.5rem; right: 1.5rem; z-index: 110; background: #eb0000; color: white; border-radius: 50%; width: 40px; height: 40px; display: flex; items-center; justify-content: center; cursor: pointer; border: none; font-weight: bold; }
+  </style>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#f4f3f3",
+            "primary-fixed": "#ffdad4",
+            "background": "#f9f9f9",
+            "outline-variant": "#ebbbb4",
+            "primary-container": "#eb0000",
+            "secondary-container": "#fcd400",
+            "on-secondary-fixed": "#221b00",
+            "primary": "#bc0100",
+            "surface-dim": "#dadada",
+            "on-secondary-container": "#6e5c00",
+            "on-tertiary-fixed-variant": "#004493",
+            "on-primary-fixed-variant": "#930100",
+            "on-background": "#1a1c1c",
+            "surface-container": "#eeeeee",
+            "tertiary-container": "#0070ea",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#f1f1f1",
+            "surface": "#f9f9f9",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#adc7ff",
+            "on-primary": "#ffffff",
+            "surface-variant": "#e2e2e2",
+            "inverse-primary": "#ffb4a8",
+            "on-tertiary-container": "#fefcff",
+            "surface-container-highest": "#e2e2e2",
+            "surface-container-high": "#e8e8e8",
+            "inverse-surface": "#2f3131",
+            "surface-tint": "#c00100",
+            "on-secondary-fixed-variant": "#544600",
+            "tertiary": "#0059bb",
+            "on-tertiary-fixed": "#001a41",
+            "on-error-container": "#93000a",
+            "on-surface": "#1a1c1c",
+            "secondary-fixed-dim": "#e9c400",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#410000",
+            "secondary-fixed": "#ffe16d",
+            "outline": "#956d67",
+            "surface-bright": "#f9f9f9",
+            "tertiary-fixed": "#d8e2ff",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed-dim": "#ffb4a8",
+            "secondary": "#705d00",
+            "on-surface-variant": "#603e39",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#fffbff"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"
+          },
+          "fontFamily": {
+            "body-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "label-sm": ["Lexend"], "label-bold": ["Lexend"], "body-lg": ["Plus Jakarta Sans"]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-secondary-container selection:text-on-secondary-container">
+
+<!-- Video Player Overlay -->
+<div id="video-overlay" onclick="closeVideo()">
+  <div id="video-container" onclick="event.stopPropagation()">
+    <button id="close-video" onclick="closeVideo()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+    <video id="video-player" class="w-full h-full object-cover" controls>
+      <source id="video-source" src="" type="video/mp4">
+      Tu navegador no soporta el formato de video.
+    </video>
+  </div>
+</div>
+
+<header class="bg-white dark:bg-slate-900 docked full-width top-0 sticky z-50 border-b-4 border-slate-100 dark:border-slate-800 shadow-[0px_4px_0px_0px_#E5E5E5] dark:shadow-none">
+  <div class="flex items-center justify-between px-8 py-4 w-full max-w-screen-2xl mx-auto">
+    <div class="flex items-center gap-12">
+      <a class="text-3xl font-black tracking-tighter text-red-600 dark:text-red-500 italic" href="#">TOYBOX</a>
+      <nav class="hidden md:flex items-center gap-8 font-['Plus_Jakarta_Sans'] font-bold text-base">
+        <a class="text-slate-600 dark:text-slate-400 hover:text-red-500 transition-colors" href="#categoria">Comprar todo</a>
+        <a class="text-red-600 dark:text-red-400 border-b-4 border-red-600 pb-1" href="#categoria">Juguetes nuevos</a>
+        <a class="text-slate-600 dark:text-slate-400 hover:text-red-500 transition-colors" href="#destacados">Los más vendidos</a>
+        <a class="text-slate-600 dark:text-slate-400 hover:text-red-500 transition-colors" href="#destacados">Ofertas</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="hidden lg:flex items-center bg-surface-container rounded-full px-4 py-2 border-2 border-transparent focus-within:border-tertiary-container transition-all">
+        <span class="material-symbols-outlined text-on-surface-variant mr-2">search</span>
+        <input class="bg-transparent border-none focus:ring-0 text-sm w-64 p-0" placeholder="Encuentra tu próxima aventura..." type="text"/>
+      </div>
+      <button class="p-2 hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-full transition-all active:translate-y-0.5 duration-150">
+        <span class="material-symbols-outlined text-slate-700">shopping_cart</span>
+      </button>
+      <button class="p-2 hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-full transition-all active:translate-y-0.5 duration-150">
+        <span class="material-symbols-outlined text-slate-700">account_circle</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-screen-2xl mx-auto px-8">
+  <section class="mt-10 rounded-xl overflow-hidden relative min-h-[500px] flex items-center bg-tertiary-container hard-shadow">
+    <div class="absolute inset-0 z-0">
+      <img class="w-full h-full object-cover opacity-30" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0ieGfr0jrjiEczMMDFY8jMuwAzEZLNgab2YwUQYa6enzNoq3Kr3KgGvehKrfHSAQn_gF1w18TUcE6fEh9CuvEvO0Wy7Lsm5fAtC2auikZhzEh5Ic_Y7u_U_cJ56PA9_h99KLWfhTIcz_IHT07alzbmJeZ7vrh4zbB4FBOOkPXEp51RmXUwSU6bu-29bCkZCYAIu-EpKit1j-HJGbAahQeqY6MeL2x_bHq8YSSkpRArzTIRvJkPfJn_rznqMrKPAv7SU3KM30W8Jw" alt="Hero Background"/>
+    </div>
+    <div class="relative z-10 px-16 max-w-2xl">
+      <span class="inline-block bg-secondary-container text-on-secondary-container px-6 py-2 rounded-full font-label-bold text-label-bold mb-6 hard-shadow-secondary">¡RECIÉN SALIDO DE LA CAJA!</span>
+      <h1 class="font-headline-xl text-headline-xl text-white mb-6 drop-shadow-md">Desata la Magia de las Nuevas LLegadas</h1>
+      <p class="font-body-lg text-body-lg text-white/90 mb-10 max-w-lg">Descubre nuestra última colección de juegos imaginativos y juguetes tecnológicos diseñados para despertar la curiosidad de cada niño.</p>
+      <div class="flex gap-4">
+        <a href="#categoria" class="bg-primary-container text-on-primary-container px-8 py-4 rounded-full font-label-bold text-label-bold hard-shadow-primary active-sink flex items-center gap-2">Explorar Colección <span class="material-symbols-outlined">arrow_forward</span></a>
+        <button onclick="openVideo()" class="bg-white text-primary px-8 py-4 rounded-full font-label-bold text-label-bold hard-shadow active-sink">Ver Tráiler</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="categoria" class="mt-20 scroll-mt-24">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <h2 class="font-headline-lg text-headline-lg">Comprar por Categoría</h2>
+        <p class="text-on-surface-variant">Encuentra exactamente lo que están soñando.</p>
+      </div>
+      <a class="text-primary font-label-bold flex items-center gap-1 hover:underline" href="#">Ver todo <span class="material-symbols-outlined">chevron_right</span></a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="group cursor-pointer text-center">
+        <div class="aspect-square rounded-full border-8 border-secondary-container p-4 bg-white hard-shadow mb-4 group-hover:scale-105 transition-transform overflow-hidden relative">
+          <img class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCM32QlXfQuMp4tVeOTOPUCQ6eT-Cl5b_koOOOFihj-KCSyrm0PHiAGDkRw7MiZdM6OU8hN026vc9VXqWwQXg2zgY41l8WpqYeYy4PYpoO32f9IWLn5Tl10hh7AH3NtYTiJOZsAxGbz3cPLBtd79JwX8TFvaipkNh7dYz4sXPWjGKGR-qtQ07KJ5EJoBsmFIs7svQ4CczhERs7FEGJ140ul4qkVZPi-U3_Y9D7wE04iJ3DwfYhWKRmc8GO1uZ3CQ33xK14qPWduFxs"/>
+        </div>
+        <span class="font-headline-md text-headline-md block">Figuras de Acción</span>
+      </div>
+      <div class="group cursor-pointer text-center">
+        <div class="aspect-square rounded-full border-8 border-tertiary-container p-4 bg-white hard-shadow mb-4 group-hover:scale-105 transition-transform overflow-hidden relative">
+          <img class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCP3baQe8CrxggjdKUazumDJC-lQ8JKzR6SPj3TYBXtxFqAy0Z5lh3fAGBaaOzRLSILwjgd2ZZvmXvO1oPnAKIhsz4jRbdzLEeTnmlkvw0erTVJrSvwEJcgZ97001H-K9Mbwsxh-5wT2n61n2noF1EcqnAjXa3LPr6TttF8lQtzHP5yhcoAuug_34G7Y0um4v6dJrEg6ECM0oZUwqLk3zUa00KWhMglWCsnifJ7Lv8Q8CarA40JONnowa1p0udEJemn0tFnBwY6-lI"/>
+        </div>
+        <span class="font-headline-md text-headline-md block">Muñecas</span>
+      </div>
+      <div class="group cursor-pointer text-center">
+        <div class="aspect-square rounded-full border-8 border-primary-fixed p-4 bg-white hard-shadow mb-4 group-hover:scale-105 transition-transform overflow-hidden relative">
+          <img class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA53LgPTpvr9id9z7UMzOuhJFvLMIIwwIbe2hE_ViiH3zQD92-YAPeu2D_mOFZk01tbyfWdSA-scvCdNl3fr5BoSr_dCAhTvFHE50JKUPVOX3lb2WMtLvPIfVGK_lBJricNfb50MU0vJORjsEHQw0l-jlkdQxhGMuD3Cscs1W1_U02L3PC6D1oH_okKttVi9E-QN_bnkbveo5ELQ7HRBlX5T0cq3SCEH0xKOcUFaT9RXSVZBVqM2NaSAkHhNxW9GIE6LCmTj6boyJQ"/>
+        </div>
+        <span class="font-headline-md text-headline-md block">Juegos de Mesa</span>
+      </div>
+      <div class="group cursor-pointer text-center">
+        <div class="aspect-square rounded-full border-8 border-green-400 p-4 bg-white hard-shadow mb-4 group-hover:scale-105 transition-transform overflow-hidden relative">
+          <img class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQTMfPHffEdaB-j5aVguBlfKzM-jL9t0Grf4ZU2Jr7aJhE6FDhAT3n5WCoFJEBKH3gfpnty58r5nMBzG67Zhx-NIsjdxl___8twqFQY5dWXau7Y1OzA-LxvO5FfbXdwDWgZqLkfSVgZ5gC81ODjiE-t-2enJUFtsMESBhBs8URuXBU7SIRv4ov39cHPa9kBfGkJ3vRF6B47ZiNcSIKEixhS5cfwS9annpnr7mo3tz-fAEMBFWvTOzuksUXRLjC0Q7Gx-6emNvjS9I"/>
+        </div>
+        <span class="font-headline-md text-headline-md block">Aire Libre</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="destacados" class="mt-24 scroll-mt-24">
+    <h2 class="font-headline-lg text-headline-lg mb-10">Favoritos Destacados</h2>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div class="col-span-12 bg-white rounded-xl p-8 hard-shadow flex items-center justify-center italic text-slate-400">ARTÍCULO POPULAR</div>
+    </div>
+  </section>
+
+  <section class="mt-24 mb-24 bg-primary-container rounded-xl p-12 relative overflow-hidden">
+    <div class="relative z-10">
+      <div class="flex items-center gap-4 mb-8">
+        <span class="material-symbols-outlined text-secondary-container text-4xl" data-weight="fill">bolt</span>
+        <h2 class="font-headline-lg text-headline-lg text-white">Ofertas de la Semana</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-white rounded-xl p-4 hard-shadow group">
+          <div class="relative h-48 mb-4 rounded-lg overflow-hidden">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-hktLe2MPDnsv_GzXkcwl2TB5j38OFwnGRwvfcPZJyUBRRB_Ox6u8nlh0KpQZL7OnklFM3V2SJuygVOW-bJ4regyTTM4dM2rjmDzvZ4tFeXoU8RckEcREe5-cA9r6UfKA3co9_wAadVqEub-qLEIhGXKF8pBfpVqv3vL16FsD2xBd2yl8yIRC6jsGrOR8lfbkXHXulhtGzF3Qbyq71dITFw0QqkJe1JZ8zMXFIQYvHlWhN6cXTyjsEsE_HldgD83qMbb3O-yBzLw"/>
+            <div class="absolute top-2 right-2 bg-red-600 text-white px-3 py-1 rounded-full font-label-bold">-40%</div>
+          </div>
+          <h5 class="font-headline-md text-headline-md">Coche de Pedales Clásico</h5>
+          <div class="flex items-center gap-3 mt-2">
+            <span class="text-primary font-headline-md text-headline-md">$120.00</span>
+          </div>
+          <button class="w-full mt-4 bg-tertiary-container text-white py-3 rounded-full font-label-bold active-sink">Aprovechar Oferta</button>
+        </div>
+        <div class="bg-white rounded-xl p-4 hard-shadow group">
+          <div class="relative h-48 mb-4 rounded-lg overflow-hidden">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtL9DmDjIlmnEt3m5gfMbcvZTAxI6UM389umEUbN_GCbg8_CT22dBqG4a8RHi3XodHzFaxkzZAimVKcIaZPM27aPN_8Hkv9EPwICwSIGeM9C5pIMPjyNIqPayCXDDDM6DUhXlGaxTC5n6CK7FRcy-l7eFyuwwxaoFM_bEkQvChJ5AFqqOAGcKsiQAH-sBeaXuMwqA-E2WS_sBWW4GHIeBNDgUGSLy25n1t4lo6yPgPNvbsdSHiN8zHZ_jVkFb9Lx6q2kmPEHRxxRA"/>
+            <div class="absolute top-2 right-2 bg-red-600 text-white px-3 py-1 rounded-full font-label-bold">-25%</div>
+          </div>
+          <h5 class="font-headline-md text-headline-md">Laboratorio de Slime Deluxe</h5>
+          <div class="flex items-center gap-3 mt-2">
+            <span class="text-primary font-headline-md text-headline-md">$18.75</span>
+          </div>
+          <button class="w-full mt-4 bg-tertiary-container text-white py-3 rounded-full font-label-bold active-sink">Aprovechar Oferta</button>
+        </div>
+        <div class="bg-white rounded-xl p-4 hard-shadow group">
+          <div class="relative h-48 mb-4 rounded-lg overflow-hidden">
+            <img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB68X-rGdlYIFVC4rEUedilbAynMq1CDwQ8lB-L5wpgkStg_sKjViiwQaVm-FRrKNUDUcF4jS8dEBuh8Rb5UtHMfffn3lSOol0RIPihIevJL5Ywy7oPWfzrMzRqA-rGG08iaGVRyNMskXw9cQSNpuLyVCtns_Mhx5vZJMuvvyblff7hLOBX__mu5B_cZp0z1xMOlLD3dLhzE3y7AX1T08gqcpFeWakR5LpmpHLu4O0AhMdT4xvADW_VN6e_BAgoQCqyIT5Rw4vAGsM"/>
+            <div class="absolute top-2 right-2 bg-red-600 text-white px-3 py-1 rounded-full font-label-bold">-50%</div>
+          </div>
+          <h5 class="font-headline-md text-headline-md">Kit de Mega Ferrocarril</h5>
+          <div class="flex items-center gap-3 mt-2">
+            <span class="text-primary font-headline-md text-headline-md">$49.99</span>
+          </div>
+          <button class="w-full mt-4 bg-tertiary-container text-white py-3 rounded-full font-label-bold active-sink">Aprovechar Oferta</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-slate-50 dark:bg-slate-950 w-full rounded-t-[3rem] mt-20 border-t-4 border-slate-200 dark:border-slate-800">
+  <div class="flex flex-col gap-8 md:flex-row justify-between items-center px-12 py-16 w-full max-w-screen-2xl mx-auto font-['Plus_Jakarta_Sans'] text-sm font-medium">
+    <div class="flex flex-col items-center md:items-start gap-4">
+      <span class="text-xl font-black text-slate-800 dark:text-slate-200">TOYBOX</span>
+      <p class="text-slate-500 dark:text-slate-400 max-w-xs text-center md:text-left">Creando momentos mágicos y recuerdos para toda la vida desde 2024.</p>
+    </div>
+    <div class="text-center md:text-right text-slate-500">
+      <p>© 2024 ToyBox Adventure. ¡Construido para jugar!</p>
+    </div>
+  </div>
+</footer>
+
+<div class="fixed bottom-8 right-8 z-50">
+  <div id="chat-frame" class="absolute bottom-20 right-0 w-64 bg-white p-4 rounded-2xl hard-shadow opacity-0 transition-all pointer-events-none transform translate-y-4">
+    <p class="text-on-background font-label-bold text-sm leading-tight">
+      ¡Hola! ¿Quieres hablar con un experto en juguetes? ¿En qué puedo ayudarte?
+    </p>
+    <audio id="toy-audio" src="juguetes.mp3"></audio>
+  </div>
+  <button onclick="toggleChat()" class="bg-secondary-container text-on-secondary-container w-16 h-16 rounded-full hard-shadow-secondary active-sink flex items-center justify-center group relative">
+    <span class="material-symbols-outlined text-3xl">chat</span>
+  </button>
+</div>
+
+<script>
+  function toggleChat() {
+    const frame = document.getElementById('chat-frame');
+    const audio = document.getElementById('toy-audio');
+    
+    if (frame.classList.contains('opacity-0')) {
+      frame.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+      frame.classList.add('opacity-100', 'translate-y-0');
+      audio.play();
+    } else {
+      frame.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+      frame.classList.remove('opacity-100', 'translate-y-0');
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }
+
+  function openVideo() {
+    const overlay = document.getElementById('video-overlay');
+    const video = document.getElementById('video-player');
+    const source = document.getElementById('video-source');
+    
+    source.src = 'toys.mp4';
+    video.load(); // Carga el nuevo origen
+    overlay.style.display = 'flex';
+    video.play();
+  }
+
+  function closeVideo() {
+    const overlay = document.getElementById('video-overlay');
+    const video = document.getElementById('video-player');
+    
+    video.pause();
+    video.currentTime = 0;
+    overlay.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
